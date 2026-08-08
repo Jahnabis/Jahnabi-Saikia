@@ -9,22 +9,48 @@ export const ContactSection: React.FC = () => {
     projectType: 'Medical & Scientific Writing',
     message: ''
   });
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.email && formData.message) {
-      // Construct mailto link so the inquiry is directly emailed to Jahnabi
-      const subject = encodeURIComponent(`[Portfolio Project Brief] ${formData.projectType} - ${formData.name}`);
-      const body = encodeURIComponent(
-        `Name: ${formData.name}\n` +
-        `Work Email: ${formData.email}\n` +
-        `Organization: ${formData.organization || 'N/A'}\n` +
-        `Engagement Focus: ${formData.projectType}\n\n` +
-        `Project Overview & Objectives:\n${formData.message}\n`
-      );
-      window.location.href = `mailto:jasaikia@gmail.com?subject=${subject}&body=${body}`;
+    if (!formData.name || !formData.email || !formData.message) return;
+
+    setSubmitting(true);
+    setErrorMessage('');
+
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/jasaikia@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: `[Portfolio Inquiry] ${formData.projectType} — ${formData.name}`,
+          Name: formData.name,
+          Email: formData.email,
+          Organization: formData.organization || 'N/A',
+          EngagementFocus: formData.projectType,
+          Message: formData.message,
+          _template: 'table'
+        })
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+      } else {
+        // Fallback to mailto link if endpoint fails
+        window.location.href = `mailto:jasaikia@gmail.com?subject=${encodeURIComponent(`[Portfolio Project Brief] ${formData.projectType} - ${formData.name}`)}&body=${encodeURIComponent(formData.message)}`;
+        setSubmitted(true);
+      }
+    } catch (err) {
+      // Fallback to mailto link on network issue
+      window.location.href = `mailto:jasaikia@gmail.com?subject=${encodeURIComponent(`[Portfolio Project Brief] ${formData.projectType} - ${formData.name}`)}&body=${encodeURIComponent(formData.message)}`;
       setSubmitted(true);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -206,10 +232,20 @@ export const ContactSection: React.FC = () => {
                   {/* Submit Button */}
                   <button
                     type="submit"
-                    className="w-full py-4 rounded-full bg-[#222222] text-[#FAF8F4] text-xs uppercase tracking-[0.2em] font-semibold hover:bg-[#C7A56A] transition-all duration-300 flex items-center justify-center gap-2 shadow-2xs"
+                    disabled={submitting}
+                    className="w-full py-4 rounded-full bg-[#222222] text-[#FAF8F4] text-xs uppercase tracking-[0.2em] font-semibold hover:bg-[#C7A56A] disabled:bg-[#888888] transition-all duration-300 flex items-center justify-center gap-2 shadow-2xs cursor-pointer disabled:cursor-not-allowed"
                   >
-                    <span>Transmit Project Brief</span>
-                    <Send className="w-3.5 h-3.5" />
+                    {submitting ? (
+                      <>
+                        <div className="w-3.5 h-3.5 border-2 border-[#FAF8F4] border-t-transparent rounded-full animate-spin" />
+                        <span>Transmitting Brief...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Transmit Project Brief</span>
+                        <Send className="w-3.5 h-3.5" />
+                      </>
+                    )}
                   </button>
 
                 </form>
