@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  
+  --color-ivory: #FAF8F4;
+  --color-ivory-card: #FFFFFF;
+  --color-charcoal: #222222;
+  --color-charcoal-subtle: #444444;
+  --color-gray-muted: #777777;
+  --color-sage: #9AA89A;
+  --color-sage-light: #F1F4F1;
+  --color-mauve: #B79BA8;
+  --color-mauve-light: #F8F3F5;
+  --color-gold: #C7A56A;
+  --color-gold-light: #FAF6EE;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #FAF8F4;
+    color: #222222;
+  }
+  
+  h1, h2, h3, .font-serif-editorial {
+    font-family: "Cormorant Garamond", Georgia, serif;
+  }
+}
+
+/* Custom editorial smooth scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF8F4;
+}
+::-webkit-scrollbar-thumb {
+  background: #D8D2C7;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9AA89A;
+}
+
+@keyframes fadeInSlow {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeInSlow 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
